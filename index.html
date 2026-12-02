@@ -1767,6 +1767,97 @@ if (params.get("room")) { $("roomInput").value = params.get("room"); show("join"
 if (!COARSE) $("touchHint").hidden = true;
 if (COARSE) document.body.classList.add("touch");
 window.addEventListener("load", () => { if (window.THREE) BG_IMG.forEach((_, i) => setTimeout(() => loadBg(i), 300 + i * 400)); });
+
+/* ===== 배경음악(코드로 합성, 음원 파일 없음) · 2026-12-02 ===== */
+const BGM = (() => {
+  const M = [0, 4, 7], m = [0, 3, 7];
+  const TH = {
+    lobby:   { bpm: 108, key: 60, ch: [[0, M], [9, m], [5, M], [7, M]], lw: "square", bass: "x..x..f.x..x..f.", arp: "..x...x...x...x.", kick: "x.......x.......", snare: "....x.......x...", hat: "..x...x...x...x.",
+      lead: "4 . 7 . 12 - 7 . 4 . 7 . 9 - 7 . | 9 . 12 . 16 - 12 . 9 . 12 . 14 - 12 . | 5 . 9 . 12 - 9 . 5 . 9 . 12 . 14 . | 14 - 11 . 7 . 11 . 14 - - . 11 . 7 ." },
+    splashA: { bpm: 132, key: 55, ch: [[0, M], [9, m], [5, M], [7, M]], lw: "square", bass: "x.x.f.x.x.x.f.o.", arp: "x.x.x.x.x.x.x.x.", kick: "x...x...x...x...", snare: "....x.......x...", hat: "..x...x...x...xx",
+      lead: "7 7 . 4 . 7 . 12 - . 11 . 9 . 7 . | 9 9 . 4 . 9 . 12 - . 11 . 9 . 4 . | 5 5 . 9 . 12 . 14 - . 12 . 9 . 5 . | 7 . 11 . 14 . 11 . 14 . 16 . 14 - - ." },
+    splashB: { bpm: 138, key: 50, ch: [[0, M], [7, M], [9, m], [5, M]], lw: "square", bass: "x..x.x..x..x.xf.", arp: "x.x.x.x.x.x.x.x.", kick: "x...x...x.x.x...", snare: "....x.......x...", hat: "x.x.x.x.x.x.x.x.",
+      lead: "12 . 7 . 4 . 7 . 12 . 14 . 16 - 14 . | 14 . 11 . 7 . 11 . 14 . 16 . 14 - 11 . | 12 . 9 . 4 . 9 . 12 . 16 . 12 - 9 . | 9 . 12 . 9 . 5 . 9 - 12 - 14 - - ." },
+    splashC: { bpm: 140, key: 57, ch: [[0, m], [8, M], [3, M], [10, M]], lw: "sawtooth", bass: "x.x.x.f.x.x.x.o.", arp: "x.x.x.x.x.x.x.x.", kick: "x...x...x...x.x.", snare: "....x.......x...", hat: "x.x.x.x.x.x.x.x.",
+      lead: "12 . 12 7 . 12 . 15 - 14 . 12 . 7 . . | 12 . 12 8 . 12 . 15 - 14 . 12 . 8 . . | 10 . 10 7 . 10 . 15 - 14 . 10 . 7 . . | 10 . 14 . 17 . 14 . 10 . 14 . 17 - - ." },
+    rush:    { bpm: 168, key: 52, ch: [[0, m], [8, M], [10, M], [7, M]], lw: "square", bass: "x.x.x.x.x.x.x.x.", arp: "", kick: "x...x...x...x...", snare: "....x.......x.xx", hat: "x.x.x.x.x.x.x.x.",
+      lead: "12 7 12 7 15 7 12 7 14 7 12 7 10 7 12 7 | 12 8 12 8 15 8 12 8 14 8 12 8 10 8 12 8 | 14 10 14 10 17 10 14 10 15 10 14 10 12 10 14 10 | 11 7 11 7 14 7 11 7 19 14 11 7 19 14 11 ." },
+    quiz:    { bpm: 100, key: 50, ch: [[0, m], [8, M], [5, m], [7, M]], lw: "triangle", bass: "x...x...x...x...", arp: "..x...x...x...x.", kick: "x.......x.......", snare: "", hat: "x...x...x...x...",
+      lead: "12 . . . 15 . . . 14 . 12 . . . . . | 12 . . . 15 . . . 17 . 15 . . . . . | 12 . . . 17 . . . 15 . 12 . . . . . | 11 . . . 14 . . . 19 . 14 . 11 . . ." },
+    hurry:   { bpm: 152, key: 50, ch: [[0, m], [8, M], [5, m], [7, M]], lw: "square", bass: "x.x.x.x.x.x.x.x.", arp: "x.x.x.x.x.x.x.x.", kick: "x...x...x...x...", snare: "", hat: "x.x.x.x.x.x.x.x.",
+      lead: "12 . . . 15 . . . 14 . 12 . . . . . | 12 . . . 15 . . . 17 . 15 . . . . . | 12 . . . 17 . . . 15 . 12 . . . . . | 11 . . . 14 . . . 19 . 14 . 11 . . ." },
+    explore: { bpm: 116, key: 50, ch: [[0, M], [7, M], [9, m], [5, M]], lw: "square", bass: "x...f...x...f...", arp: "..x.x...x.x...x.", kick: "x.......x.......", snare: "....x..x....x.xx", hat: "",
+      lead: "0 . 4 . 7 . 12 - . . 11 . 12 . 14 . | 14 - 11 . 7 . 11 . 14 - . . 12 . 11 . | 12 . 9 . 4 . 9 . 12 - . . 14 . 16 . | 17 - 16 . 14 . 12 . 9 - 12 - 14 - - ." },
+    final:   { bpm: 120, key: 48, ch: [[0, M], [5, M], [7, M], [0, M]], lw: "square", bass: "x..x..x.x..x..o.", arp: "x.x.x.x.x.x.x.x.", kick: "x...x...x...x...", snare: "....x.......x...", hat: "..x...x...x...x.",
+      lead: "12 . 12 12 16 - 12 . 19 - - - 16 - - . | 17 . 17 17 21 - 17 . 24 - - - 21 - - . | 19 . 19 19 23 - 19 . 26 - 23 - 19 - 14 . | 24 - - - 19 - 16 - 24 - - - - - . ." },
+    lab:     { bpm: 88, key: 57, ch: [[0, m], [8, M], [5, m], [7, M]], lw: "triangle", bass: "x.......x...x...", arp: "..x..x..x..x..x.", kick: "x.........x.....", snare: "", hat: "....x.......x...",
+      lead: "12 . . 15 . . 19 . . . 15 . 12 . . . | 12 . . 15 . . 20 . . . 15 . 12 . . . | 12 . . 17 . . 20 . . . 17 . 12 . . . | 11 . . 14 . . 19 . . . 14 . 11 . 7 ." }
+  };
+  for (const k in TH) TH[k].L = TH[k].lead.split(/\s+/).filter(x => x !== "|");
+  let ac = null, out = null, nz = null, timer = null, cur = null, want = null, step = 0, nextT = 0, ducked = false, btn = null;
+  let on = true; try { on = localStorage.getItem("gc-bgm") !== "0"; } catch (e) {}
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  function ctx() {
+    if (ac) return ac;
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    ac = new C(); out = ac.createGain(); out.gain.value = 0.0001;
+    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 4200; out.connect(lp); lp.connect(ac.destination);
+    nz = ac.createBuffer(1, ac.sampleRate * 0.2, ac.sampleRate); const d = nz.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return ac;
+  }
+  function tone(t, n, d, w, v) { const o = ac.createOscillator(), g = ac.createGain(); o.type = w; o.frequency.value = hz(n); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.03); }
+  function hit(t, d, v, f) { const s = ac.createBufferSource(), g = ac.createGain(), h = ac.createBiquadFilter(); s.buffer = nz; h.type = "highpass"; h.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(h); h.connect(g); g.connect(out); s.start(t); s.stop(t + d + 0.02); }
+  function kick(t) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12); g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.2); }
+  function play(th, s, t) {
+    const sd = 60 / th.bpm / 4, i = s % 16, bar = Math.floor(s / 16) % th.ch.length, c = th.ch[bar], root = th.key + c[0];
+    const tk = th.L[s % th.L.length];
+    if (tk !== "." && tk !== "-" && tk !== undefined) { let n = 1; while (th.L[(s + n) % th.L.length] === "-" && n < 16) n++; tone(t, th.key + (+tk), sd * n * 0.92, th.lw, th.lw === "triangle" ? 0.16 : 0.07); }
+    const b = th.bass[i]; if (b === "x" || b === "f" || b === "o") tone(t, root - 12 + (b === "f" ? 7 : b === "o" ? 12 : 0), sd * 1.8, "triangle", 0.22);
+    if (th.arp && th.arp[i] === "x") { const k = Math.floor(i / 2) % 4; tone(t, root + 12 + c[1][[0, 1, 2, 1][k]], sd * 1.4, "triangle", 0.07); }
+    if (th.kick && th.kick[i] === "x") kick(t);
+    if (th.snare && th.snare[i] === "x") hit(t, 0.11, 0.12, 1800);
+    if (th.hat && th.hat[i] === "x") hit(t, 0.035, 0.05, 7000);
+  }
+  function pump() { if (!ac || !cur) return; const th = TH[cur]; if (nextT < ac.currentTime) nextT = ac.currentTime + 0.05; while (nextT < ac.currentTime + 0.3) { play(th, step, nextT); nextT += 60 / th.bpm / 4; step++; } }
+  function level() { if (!out) return; out.gain.setTargetAtTime(on && cur ? (ducked ? 0.16 : 0.5) : 0.0001, ac.currentTime, 0.12); }
+  function apply() {
+    const w = on ? want : null;
+    if (w === cur) { level(); return; }
+    if (!w || !TH[w]) { cur = null; level(); if (timer) { clearInterval(timer); timer = null; } return; }
+    if (!ctx() || ac.state !== "running") return;          // 아직 화면을 누르기 전: 누르면 다시 시도
+    cur = w; step = 0; nextT = ac.currentTime + 0.08; level();
+    if (!timer) timer = setInterval(pump, 90); pump();
+  }
+  function unlock() { try { if (!ctx()) return; if (ac.state === "suspended") ac.resume().then(apply).catch(() => {}); else apply(); } catch (e) {} }
+  ["pointerdown", "keydown", "touchend"].forEach(ev => window.addEventListener(ev, unlock, { passive: true }));
+  document.addEventListener("visibilitychange", () => { try { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume().then(apply).catch(() => {}); } catch (e) {} });
+  function label() { if (btn) { btn.textContent = on ? "♪ 음악 켬" : "♪ 음악 끔"; btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.style.opacity = on ? "1" : ".7"; } }
+  function button(css) {
+    btn = document.createElement("button"); btn.type = "button"; btn.id = "bgmBtn"; btn.setAttribute("aria-label", "배경음악 켜기/끄기");
+    btn.style.cssText = "position:fixed;z-index:9000;font:600 13px/1 system-ui,sans-serif;padding:7px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(15,30,50,.72);color:#fff;cursor:pointer;touch-action:manipulation;" + css;
+    btn.addEventListener("click", e => { e.stopPropagation(); api.set(!on); });
+    document.body.appendChild(btn); label(); return btn;
+  }
+  const api = {
+    want(name) { want = name || null; try { apply(); } catch (e) {} },
+    duck(v) { v = !!v; if (v !== ducked) { ducked = v; try { level(); } catch (e) {} } },
+    set(v) { on = !!v; try { localStorage.setItem("gc-bgm", on ? "1" : "0"); } catch (e) {} label(); unlock(); try { apply(); } catch (e) {} },
+    get on() { return on; }, get now() { return cur; }, button
+  };
+  return api;
+})();
+
+BGM.button("right:10px;top:10px;");
+let bgmPrev = null;
+setInterval(() => { try {
+  const scr = (document.querySelector(".screen:not([hidden])") || {}).id, P3 = ["splashA", "splashB", "splashC"]; let w = "lobby";
+  if (scr === "game") { w = null; if (G.running && G.count <= 0) w = (G.endAt - performance.now() / 1000 <= 30) ? "rush" : P3[G.ri % 3]; }
+  else if (scr === "host") w = host.phase === "play" ? P3[Math.max(0, host.round) % 3] : host.phase === "final" ? "final" : "lobby";
+  BGM.want(w); BGM.duck(scr === "game" && G.quizOpen);
+  if (w === "rush" && bgmPrev !== "rush") [0, 180, 360].forEach(d => setTimeout(() => sfx("tick"), d));   // 30초 남음 알림
+  bgmPrev = w;
+  const b = document.getElementById("bgmBtn"), g = scr === "game"; if (b) { b.style.right = g ? "auto" : "10px"; b.style.left = g ? "50%" : "auto"; b.style.transform = g ? "translateX(-50%)" : "none"; b.style.top = g ? "44px" : "10px"; b.style.fontSize = g ? "11px" : "13px"; b.style.padding = g ? "4px 8px" : "7px 11px"; }
+} catch (e) {} }, 400);
 </script>
 </body>
 </html>
